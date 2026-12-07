@@ -85,7 +85,7 @@ T3N** is about the enclave code only.
 **How submissions are processed:** a maintainer reads the issue and adds the `approved` label. The
 bot then clones your repo (it never runs your code) and looks for T3N usage: a contract WIT world
 importing T3N host interfaces, the `@terminal3/t3n-sdk` package, or `{{profile.*}}` placeholders. If
-it finds some, it fills in `t3n_features` and opens a pull request for final review. If it doesn't,
+it finds some, it fills in `t3n_features` and prepares a pull request for final review. If it doesn't,
 it replies on the issue explaining why.
 
 A maintainer will respond within three business days. Merged entries are announced in the monthly

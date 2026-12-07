@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "adk-circle-call-centre-agent",
+      "name": "Spend-Controlled Call-Centre Agent",
+      "type": "demo",
+      "summary": "Support agent buys paid lookups over x402/USDC with an allowlist, per-call cap, session budget, tamper-evident ledger and one-click revoke.",
+      "url": "https://github.com/Terminal-3/adk-circle-call-centre-agent-demo",
+      "uses": [
+        "spend-guard"
+      ],
+      "pillars": [
+        "spend-control",
+        "audit"
+      ],
+      "stack": [
+        "typescript",
+        "rust",
+        "wasm",
+        "nextjs"
+      ],
+      "runtime": "t3n",
+      "t3n_features": [
+        "tenant-contract",
+        "sealed-maps",
+        "outbound-http",
+        "t3n-sdk",
+        "agent-credits"
+      ],
+      "license": "MIT",
+      "badge": "built-by-t3n",
+      "business_function": "customer-support",
+      "pain": "An agent holding a payment credential can overspend or be tricked into paying anyone.",
+      "protects": "Payment credentials stay sealed; every spend is checked against policy before it happens and logged.",
+      "flow": {
+        "source": "Operator funds the agent and sets limits",
+        "enclave": "Policy workflow enforces allowlist, caps and budget, then pays",
+        "agent": "Gets the paid lookup result, never the credential"
+      },
+      "provider": {
+        "name": "Terminal 3",
+        "website": "https://terminal3.io"
+      },
+      "added": "2026-11-24"
+    },
+    {
+      "id": "agent-vault-starter",
+      "name": "Agent Vault Starter",
+      "type": "workflow",
+      "summary": "Lets an AI ask yes/no questions about a customer, like \"over 18?\" or \"KYC verified?\", and get only true or false, never the record itself.",
+      "url": "https://github.com/Terminal-3/agent-vault-starter",
+      "pillars": [
+        "privacy",
+        "credentials"
+      ],
+      "works_with": [
+        "any-t3n-agent"
+      ],
+      "stack": [
+        "rust",
+        "wasm"
+      ],
+      "runtime": "t3n",
+      "t3n_features": [
+        "tenant-contract",
+        "sealed-maps"
+      ],
+      "badge": "built-by-t3n",
+      "business_function": "identity-kyc",
+      "pain": "Agents need to know facts about a customer, not the customer's raw data.",
+      "protects": "Raw records stay in the enclave; granted agents only see yes/no answers.",
+      "flow": {
+        "source": "Customer stores personal records",
+        "enclave": "Workflow evaluates the rule",
+        "agent": "Gets true / false"
+      },
+      "provider": {
+        "name": "Terminal 3",
+        "website": "https://terminal3.io"
+      },
+      "contract": {
+        "wit_world": "agent-vault",
+        "version": "0.1.0",
+        "functions": [
+          "store",
+          "check",
+          "forget"
+        ]
+      },
+      "added": "2026-11-24"
+    },
+    {
+      "id": "private-doc-scanner",
+      "name": "Private Doc Scanner",
+      "type": "tool",
+      "summary": "On-device OCR for passports, payslips and bank statements — the user confirms fields, only those are sealed to their vault, and enclave checks return pass/fail.",
+      "url": "https://github.com/Terminal-3/private-doc-scanner",
+      "pillars": [
+        "privacy",
+        "credentials"
+      ],
+      "stack": [
+        "typescript",
+        "rust",
+        "wasm",
+        "pwa"
+      ],
+      "runtime": "t3n",
+      "t3n_features": [
+        "tenant-contract",
+        "sealed-maps",
+        "t3n-sdk",
+        "vault"
+      ],
+      "license": "Apache-2.0",
+      "badge": "built-by-t3n",
+      "business_function": "identity-kyc",
+      "pain": "Verifying documents usually means uploading them to someone else's server.",
+      "protects": "Documents never leave the device; only confirmed fields are sealed, and checks reveal pass/fail only.",
+      "flow": {
+        "source": "Document read on the user's device",
+        "enclave": "Workflow runs the check on sealed fields",
+        "agent": "Gets pass / fail"
+      },
+      "provider": {
+        "name": "Terminal 3",
+        "website": "https://terminal3.io"
+      },
+      "added": "2026-11-24"
+    },
+    {
+      "id": "safe-flight-booking-muse",
+      "name": "Safe Flight Booking for Muse",
+      "type": "demo",
+      "summary": "Meta's Muse agent books real flights without ever seeing the passport. It's scanned on the phone, sealed to the user's vault and sent to Duffel from the enclave.",
+      "url": "https://github.com/wardumb-t3/safe-flight-booking-muse",
+      "uses": [
+        "z-tenant-flight",
+        "private-doc-scanner"
+      ],
+      "pillars": [
+        "privacy",
+        "delegation"
+      ],
+      "stack": [
+        "rust",
+        "wasm",
+        "node",
+        "vite"
+      ],
+      "runtime": "t3n",
+      "t3n_features": [
+        "tenant-contract",
+        "sealed-maps",
+        "outbound-http",
+        "http-placeholders",
+        "t3n-sdk",
+        "vault",
+        "delegation"
+      ],
+      "license": "MIT",
+      "badge": "built-by-t3n",
+      "business_function": "travel-expense",
+      "pain": "Booking agents need passport data, but nobody wants to hand a passport to an AI.",
+      "protects": "Passport and contact details never reach the agent, the app or the node operator.",
+      "flow": {
+        "source": "Passport scanned on the user's phone",
+        "enclave": "Flight workflow fills the Duffel booking",
+        "agent": "Gets the booking reference only"
+      },
+      "provider": {
+        "name": "Terminal 3",
+        "website": "https://terminal3.io"
+      },
+      "added": "2026-11-24"
+    },
+    {
+      "id": "spend-guard",
+      "name": "Spend Guard",
+      "type": "workflow",
+      "summary": "Lets an AI pay for services only to approved payees, within a per-payment cap and a total budget; every payment is logged and can be stopped instantly.",
+      "url": "https://github.com/Terminal-3/adk-circle-call-centre-agent-demo/tree/main/contract",
+      "repo": "https://github.com/Terminal-3/adk-circle-call-centre-agent-demo",
+      "pillars": [
+        "spend-control",
+        "audit"
+      ],
+      "works_with": [
+        "any-t3n-agent"
+      ],
+      "stack": [
+        "rust",
+        "wasm"
+      ],
+      "runtime": "t3n",
+      "t3n_features": [
+        "tenant-contract",
+        "sealed-maps",
+        "outbound-http"
+      ],
+      "license": "MIT",
+      "badge": "built-by-t3n",
+      "business_function": "finance-payments",
+      "pain": "An agent holding a payment credential can overspend or be tricked into paying anyone.",
+      "protects": "The payment credential stays sealed; every payment is checked against policy before it's made and written to a tamper-evident ledger.",
+      "flow": {
+        "source": "Operator funds the agent and sets limits",
+        "enclave": "Spend Guard checks payee, cap and budget, then pays",
+        "agent": "Gets the paid result, never the credential"
+      },
+      "provider": {
+        "name": "Terminal 3",
+        "website": "https://terminal3.io"
+      },
+      "contract": {
+        "wit_world": "guarded-commerce",
+        "version": "0.1.0",
+        "functions": [
+          "pay-for-service",
+          "get-ledger"
+        ]
+      },
+      "added": "2026-11-26"
+    },
+    {
+      "id": "z-tenant-flight",
+      "name": "Z-Tenant Flight",
+      "type": "workflow",
+      "summary": "Lets an AI search and book flights while the traveller's name, contact and passport details go only to the airline, straight from a sealed enclave.",
+      "url": "https://github.com/Terminal-3/z-tenant-flight",
+      "pillars": [
+        "privacy",
+        "egress-control"
+      ],
+      "works_with": [
+        "any-t3n-agent",
+        "muse"
+      ],
+      "stack": [
+        "rust",
+        "wasm",
+        "typescript"
+      ],
+      "runtime": "t3n",
+      "t3n_features": [
+        "tenant-contract",
+        "sealed-maps",
+        "outbound-http",
+        "http-placeholders",
+        "t3n-sdk",
+        "egress-grant",
+        "agent-credits"
+      ],
+      "badge": "built-by-t3n",
+      "business_function": "travel-expense",
+      "pain": "A booking API needs the traveller's identity, but the agent calling it shouldn't hold it.",
+      "protects": "Name, contact and passport data go only to Duffel, straight from the enclave.",
+      "flow": {
+        "source": "Traveller profile sealed in the vault",
+        "enclave": "Fills in the traveller's details and books with the airline",
+        "agent": "Gets offers and the booking reference"
+      },
+      "provider": {
+        "name": "Terminal 3",
+        "website": "https://terminal3.io"
+      },
+      "contract": {
+        "wit_world": "tenant-flight",
+        "version": "0.7.0",
+        "functions": [
+          "save-traveller",
+          "forget-traveller",
+          "search-offers",
+          "book-offer"
+        ]
+      },
+      "added": "2026-11-24"
+    }
+  ]
+}

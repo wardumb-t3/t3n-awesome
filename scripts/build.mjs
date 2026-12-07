@@ -1,4 +1,6 @@
-// Renders the README's registry block and dist/registry.json (the feed the Agent Directory syncs from).
+// Renders the README's registry block and registry.json, the feed the Agent Directory reads. registry.json
+// is committed, so the feed is served from the repo's raw URL and needs no GitHub Pages; dist/ keeps a
+// copy for the optional Pages site.
 // `--check` fails instead of writing when the README is out of date, so CI catches hand edits.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -55,7 +57,9 @@ if (process.argv.includes('--check')) {
   writeFileSync(readmePath, next);
   const feed = { version: 1, entries: [...entries].sort((a, b) => a.id.localeCompare(b.id)) };
   mkdirSync(join(ROOT, 'dist'), { recursive: true });
-  writeFileSync(join(ROOT, 'dist', 'registry.json'), JSON.stringify(feed, null, 2) + '\n');
+  const feedJson = JSON.stringify(feed, null, 2) + '\n';
+  writeFileSync(join(ROOT, 'registry.json'), feedJson);
+  writeFileSync(join(ROOT, 'dist', 'registry.json'), feedJson);
   // GitHub Pages fails deployments that have no index page.
   writeFileSync(
     join(ROOT, 'dist', 'index.html'),
@@ -76,5 +80,5 @@ if (process.argv.includes('--check')) {
 </html>
 `,
   );
-  console.log(`ok    wrote README.md, dist/registry.json and dist/index.html (${entries.length} entries)`);
+  console.log(`ok    wrote README.md, registry.json and dist/ (${entries.length} entries)`);
 }

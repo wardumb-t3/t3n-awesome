@@ -1,12 +1,13 @@
 # When a maintainer labels a "Submit an entry" issue `approved`, this checks the submitted repo is
-# built with T3N, writes its registry entry, and opens a pull request. It never runs the submitted code.
+# built with T3N, writes its registry entry on a branch, and replies with a one-click link to open the
+# pull request. It never runs the submitted code. It doesn't open the PR itself, so the repo doesn't
+# need "Allow GitHub Actions to create pull requests" (and a PR a person opens runs CI).
 name: Submission to pull request
 on:
   issues:
     types: [labeled]
 permissions:
   contents: write
-  pull-requests: write
   issues: write
 concurrency:
   group: submission-${{ github.event.issue.number }}
@@ -40,26 +41,30 @@ jobs:
         if: steps.parse.outputs.ok == 'true'
         run: node scripts/issue-to-entry.mjs write "$RUNNER_TEMP/submission"
 
-      - id: pr
+      - id: branch
         if: steps.write.outputs.ok == 'true'
-        uses: peter-evans/create-pull-request@v7
-        with:
-          branch: submission/issue-${{ github.event.issue.number }}
-          add-paths: ${{ steps.write.outputs.path }}
-          commit-message: "Add ${{ steps.write.outputs.id }} (#${{ github.event.issue.number }})"
-          title: "Add ${{ steps.write.outputs.id }}"
-          body-path: ${{ runner.temp }}/pr-body.md
-          labels: submission
+        env:
+          ENTRY_ID: ${{ steps.write.outputs.id }}
+          ENTRY_PATH: ${{ steps.write.outputs.path }}
+        run: |
+          b="submission/issue-$ISSUE_NUMBER"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$b"
+          git add -- "$ENTRY_PATH"
+          git commit -m "Add $ENTRY_ID (#$ISSUE_NUMBER)"
+          git push --force origin "$b"
+          node scripts/pr-link.mjs "$b" "Add $ENTRY_ID" "$RUNNER_TEMP/pr-body.md" >> "$GITHUB_OUTPUT"
 
       - name: Reply on the issue
         if: always()
         env:
-          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
+          PR_LINK: ${{ steps.branch.outputs.url }}
         run: |
           f="$RUNNER_TEMP/comment.md"
           if [ ! -f "$f" ]; then
             echo "Something went wrong turning this into a pull request. A maintainer will take a look: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$f"
           fi
-          if [ -n "$PR_URL" ]; then echo "$PR_URL" >> "$f"; fi
+          if [ -n "$PR_LINK" ]; then printf '\n**Maintainers:** [open the pull request](%s)\n' "$PR_LINK" >> "$f"; fi
           gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$f"
           gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label approved
