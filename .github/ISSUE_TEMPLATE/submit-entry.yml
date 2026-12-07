@@ -94,7 +94,7 @@ body:
     attributes: { label: License (optional), description: "SPDX id if open source (e.g. MIT, Apache-2.0), or Proprietary." }
   - type: input
     id: demo
-    attributes: { label: Demo link (video, GIF or live URL), description: Required for demos. }
+    attributes: { label: "Demo link (video, GIF or live URL)", description: Required for demos. }
   - type: checkboxes
     id: confirm
     attributes:
