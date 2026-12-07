@@ -75,7 +75,8 @@ function read() {
   const f = parseForm(body);
   const url = cleanUrl(f['Link'] ?? f['Repository URL']);
   const repoField = cleanUrl(f['Source code (optional)']);
-  const businessFunction = (f['Business function'] ?? '').trim();
+  // GitHub writes "None" for an optional dropdown left unselected.
+  const businessFunction = (f['Business function'] ?? '').trim().replace(/^None$/, '');
   const type = (f['Type'] ?? '').toLowerCase();
   const section = SECTIONS.find((s) => s.type === type);
   const entry = {
