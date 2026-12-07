@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks! A maintainer will turn this into a pull request. Prefer to open the pull request yourself? See CONTRIBUTING.md in the repo root.
+        Thanks! Once a maintainer approves it, a bot adds it to the list. Prefer to open the pull request yourself? See CONTRIBUTING.md in the repo root.
   - type: input
     id: name
     attributes: { label: Name, placeholder: Payslip Checker }

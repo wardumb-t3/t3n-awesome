@@ -12,9 +12,8 @@ Every entry lives in `registry/`, whichever door it came through.
 ```text
 Directory "List your agent" form
   → GitHub issue in this repo (label: submission, marker <!-- source: agent-directory -->)
-  → maintainer adds `approved` → submission bot checks the source repo for T3N, pushes the entry to a
-    branch and replies with a one-click "open the pull request" link
-  → maintainer opens the PR (CI runs) and merges → the README and registry.json are rebuilt on main
+  → maintainer adds `approved` → submission bot checks the source repo for T3N, validates the entry,
+    commits it with the rebuilt README and registry.json to main, and closes the issue
   → Directory reads the feed and shows the entry
 ```
 
@@ -23,12 +22,14 @@ Directory "List your agent" form
    parses both the same way. Only fields meant to be public go in the issue: name, link, type, provider,
    business function, business problem, summary, source repo and security controls. The submitter's
    contact email and traction stay in the Directory's own database.
-2. **Issue → PR.** The bot doesn't open the PR itself, so the repo needs no "Allow GitHub Actions to
-   create pull requests" setting; a maintainer clicks the link in its reply, which opens GitHub's PR form
-   already filled in. Directory issues are handled like GitHub submissions, except the bot doesn't list the issue author as
-   a maintainer, because Directory issues are filed by a bot account. A submission with no public
-   GitHub repo gets a reply saying a maintainer will add it by hand.
-3. **PR → feed.** After a merge, `readme.yml` rebuilds `registry.json` and commits it to `main`. The
+2. **Issue → entry.** `approved` publishes straight to `main`: there's no pull request, so the repo
+   needs no "Allow GitHub Actions to create pull requests" setting. A maintainer who wants to edit the
+   entry first uses the `review` label instead, and the bot replies with a one-click link to a prefilled
+   pull request. Directory issues are handled like GitHub submissions, except the bot doesn't list the
+   issue author as a maintainer, because Directory issues are filed by a bot account. A submission with
+   no public GitHub repo gets a reply saying a maintainer will add it by hand.
+3. **Entry → feed.** The bot's commit already includes the rebuilt feed; after a hand-merged pull
+   request, `readme.yml` rebuilds `registry.json` and commits it to `main`. The
    feed is served from
    `https://raw.githubusercontent.com/wardumb-t3/t3n-awesome/main/registry.json`, so no GitHub
    Pages is needed (`publish.yml` can still publish it to Pages by hand).
