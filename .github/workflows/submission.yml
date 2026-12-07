@@ -13,7 +13,9 @@ concurrency:
   group: submission-${{ github.event.issue.number }}
 jobs:
   submit:
-    if: github.event.label.name == 'approved' && contains(github.event.issue.labels.*.name, 'submission')
+    # Recognised by the form's own heading, not the `submission` label, so a maintainer who swaps that
+    # label for `approved` still triggers it.
+    if: github.event.label.name == 'approved' && contains(github.event.issue.body, '### One-sentence summary')
     runs-on: ubuntu-latest
     env:
       ISSUE_BODY: ${{ github.event.issue.body }}
