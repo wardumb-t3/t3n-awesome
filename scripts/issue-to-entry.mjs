@@ -228,12 +228,10 @@ if (command === 'parse') {
         : []),
       '- [ ] Add `protects` and `flow` (and `business_function`, `pain` if missing) for a full Agent Directory card',
       '',
-      'Pull requests opened by this bot don\'t trigger CI, but the entry was validated before it was opened.',
-      '',
       `Closes #${process.env.ISSUE_NUMBER}`,
     ].join('\n') + '\n',
   );
-  writeFileSync(COMMENT, `Thanks! I found T3N usage (${found.features.map((f) => `\`${f}\``).join(', ')}) and opened a pull request for review.\n`);
+  writeFileSync(COMMENT, `Thanks! I found T3N usage (${found.features.map((f) => `\`${f}\``).join(', ')}) and prepared the entry. A maintainer will review it in a pull request.\n`);
   output('id', id);
   output('path', file.slice(ROOT.length + 1));
   output('ok', 'true');

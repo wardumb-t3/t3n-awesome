@@ -1,4 +1,5 @@
-# Contributors only add YAML. After merge, this regenerates the README block and commits it.
+# Contributors only add YAML. After merge, this regenerates the README block and registry.json (the
+# feed the Agent Directory reads from the repo's raw URL) and commits them.
 # With a ruleset on main, the push must be allowed through: on a personal repo, add a write deploy
 # key as the README_DEPLOY_KEY secret and put "Deploy keys" on the bypass list; on an org repo,
 # bypass the GitHub Actions app instead and leave the secret unset.
@@ -25,10 +26,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Commit README if it changed
+      - name: Commit README and feed if they changed
         run: |
-          git diff --quiet README.md && exit 0
+          git add README.md registry.json
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Rebuild README from registry" README.md
+          git commit -m "Rebuild README and feed from registry"
           git push
