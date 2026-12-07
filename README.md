@@ -75,7 +75,6 @@ Confidential functions that run sealed in the enclave. Deploy or fork.
 
 SDKs, scanners, CLIs and MCP servers.
 
-- [Only Vault AI](https://github.com/wardumb-t3/only-vault-ai) — A personal data vault any AI can use without seeing the data: it runs only the yes/no checks you approve, and books with your passport from the enclave. `delegation` `privacy` `human-in-loop` · [Live demo](https://onlyvault.72-60-43-195.sslip.io/)
 - [Private Doc Scanner](https://github.com/Terminal-3/private-doc-scanner) ![Built by T3N](.github/assets/badges/built-by-t3n.svg) — On-device OCR for passports, payslips and bank statements — the user confirms fields, only those are sealed to their vault, and enclave checks return pass/fail. `privacy` `credentials` · typescript, rust, wasm, pwa
 
 ## 🤖 Agents

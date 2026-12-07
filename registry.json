@@ -91,39 +91,6 @@
       "added": "2026-11-24"
     },
     {
-      "id": "only-vault-ai",
-      "name": "Only Vault AI",
-      "type": "tool",
-      "summary": "A personal data vault any AI can use without seeing the data: it runs only the yes/no checks you approve, and books with your passport from the enclave.",
-      "url": "https://github.com/wardumb-t3/only-vault-ai",
-      "demo_url": "https://onlyvault.72-60-43-195.sslip.io/",
-      "pillars": [
-        "delegation",
-        "privacy",
-        "human-in-loop"
-      ],
-      "works_with": [
-        "any-t3n-agent",
-        "claude",
-        "chatgpt",
-        "muse"
-      ],
-      "runtime": "t3n",
-      "t3n_features": [
-        "sealed-maps",
-        "t3n-sdk",
-        "tenant-contract"
-      ],
-      "license": "MIT",
-      "badge": "none",
-      "maintainers": [
-        "@wardumb-t3"
-      ],
-      "business_function": "identity-kyc",
-      "pain": "Personal AIs need your age, nationality or passport to act for you, but anything pasted into a chat can be logged, kept or leaked.",
-      "added": "2026-12-07"
-    },
-    {
       "id": "private-doc-scanner",
       "name": "Private Doc Scanner",
       "type": "tool",
