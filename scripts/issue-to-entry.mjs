@@ -232,7 +232,7 @@ if (command === 'parse') {
       `Closes #${process.env.ISSUE_NUMBER}`,
     ].join('\n') + '\n',
   );
-  writeFileSync(COMMENT, `Thanks! I found T3N usage (${found.features.map((f) => `\`${f}\``).join(', ')}) and prepared the entry. A maintainer will review it in a pull request.\n`);
+  writeFileSync(COMMENT, `Thanks! I found T3N usage (${found.features.map((f) => `\`${f}\``).join(', ')}) and prepared the entry.\n`);
   output('id', id);
   output('path', file.slice(ROOT.length + 1));
   output('ok', 'true');

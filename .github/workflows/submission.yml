@@ -1,8 +1,10 @@
-# When a maintainer labels a "Submit an entry" issue `approved`, this checks the submitted repo is
-# built with T3N, writes its registry entry on a branch, and replies with a one-click link to open the
-# pull request. It never runs the submitted code. It doesn't open the PR itself, so the repo doesn't
-# need "Allow GitHub Actions to create pull requests" (and a PR a person opens runs CI).
-name: Submission to pull request
+# Turns an approved "Submit an entry" issue into a registry entry. It never runs the submitted code.
+#   `approved` — checks the repo is built with T3N, writes the entry, validates it, rebuilds the README
+#                and registry.json, commits them to main and closes the issue. No pull request.
+#   `review`   — the same checks, but pushes the entry to a branch and replies with a one-click link to
+#                open a pull request, for submissions a maintainer wants to edit or discuss first.
+# Neither needs "Allow GitHub Actions to create pull requests".
+name: Submission
 on:
   issues:
     types: [labeled]
@@ -15,15 +17,19 @@ jobs:
   submit:
     # Recognised by the form's own heading, not the `submission` label, so a maintainer who swaps that
     # label for `approved` still triggers it.
-    if: github.event.label.name == 'approved' && contains(github.event.issue.body, '### One-sentence summary')
+    if: (github.event.label.name == 'approved' || github.event.label.name == 'review') && contains(github.event.issue.body, '### One-sentence summary')
     runs-on: ubuntu-latest
     env:
       ISSUE_BODY: ${{ github.event.issue.body }}
       ISSUE_NUMBER: ${{ github.event.issue.number }}
       ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+      MODE: ${{ github.event.label.name }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      # The deploy key (if set) lets the publish push through a ruleset on main, as in readme.yml.
       - uses: actions/checkout@v6
+        with:
+          ssh-key: ${{ secrets.README_DEPLOY_KEY }}
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -43,8 +49,41 @@ jobs:
         if: steps.parse.outputs.ok == 'true'
         run: node scripts/issue-to-entry.mjs write "$RUNNER_TEMP/submission"
 
-      - id: branch
+      - id: check
         if: steps.write.outputs.ok == 'true'
+        run: |
+          if out=$(npm run -s validate 2>&1 && npm run -s build 2>&1); then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            { echo "The entry didn't pass validation, so nothing was published:"; echo; echo '```'; echo "$out" | tail -20; echo '```'; echo; echo "A maintainer can fix the issue and re-apply the label to try again."; } > "$RUNNER_TEMP/comment.md"
+          fi
+
+      - id: publish
+        if: steps.check.outputs.ok == 'true' && env.MODE == 'approved'
+        env:
+          ENTRY_ID: ${{ steps.write.outputs.id }}
+          ENTRY_PATH: ${{ steps.write.outputs.path }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$ENTRY_PATH" README.md registry.json
+          git commit -m "Add $ENTRY_ID (#$ISSUE_NUMBER)"
+          # If main moved meanwhile, replay on top and regenerate the README and feed.
+          if ! git push origin HEAD:main; then
+            mine=$(git rev-parse HEAD)
+            git fetch origin main
+            git reset --hard origin/main
+            git checkout "$mine" -- "$ENTRY_PATH"
+            npm run -s validate
+            npm run -s build
+            git add -- "$ENTRY_PATH" README.md registry.json
+            git commit -m "Add $ENTRY_ID (#$ISSUE_NUMBER)"
+            git push origin HEAD:main
+          fi
+          echo "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - id: branch
+        if: steps.check.outputs.ok == 'true' && env.MODE == 'review'
         env:
           ENTRY_ID: ${{ steps.write.outputs.id }}
           ENTRY_PATH: ${{ steps.write.outputs.path }}
@@ -61,12 +100,18 @@ jobs:
       - name: Reply on the issue
         if: always()
         env:
+          COMMIT_URL: ${{ steps.publish.outputs.url }}
           PR_LINK: ${{ steps.branch.outputs.url }}
         run: |
           f="$RUNNER_TEMP/comment.md"
           if [ ! -f "$f" ]; then
-            echo "Something went wrong turning this into a pull request. A maintainer will take a look: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$f"
+            echo "Something went wrong processing this submission. A maintainer will take a look: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$f"
           fi
-          if [ -n "$PR_LINK" ]; then printf '\n**Maintainers:** [open the pull request](%s)\n' "$PR_LINK" >> "$f"; fi
+          if [ -n "$COMMIT_URL" ]; then
+            printf '\n**Published** in %s. It appears in the README now and on the Agent Directory within the hour.\n' "$COMMIT_URL" >> "$f"
+          elif [ -n "$PR_LINK" ]; then
+            printf '\n**Maintainers:** [open the pull request](%s)\n' "$PR_LINK" >> "$f"
+          fi
           gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$f"
-          gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label approved
+          gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "$MODE"
+          if [ -n "$COMMIT_URL" ]; then gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --reason completed; fi
